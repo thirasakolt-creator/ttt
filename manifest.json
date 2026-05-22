@@ -3,6 +3,7 @@
   "short_name": "VOL CTRL",
   "description": "Remote volume controller",
   "start_url": "./index.html",
+  "scope": "./index.html"
   "display": "standalone",
   "background_color": "#0a0a0c",
   "theme_color": "#0a0a0c",
