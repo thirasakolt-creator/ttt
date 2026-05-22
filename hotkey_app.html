@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Video Switcher Controller</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #252a35;
+    --accent: #00e5ff;
+    --accent2: #ff3d71;
+    --active-bg: #003d4a;
+    --active-border: #00e5ff;
+    --text: #e2e8f0;
+    --text-dim: #5a6480;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-main: 'Barlow', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-main);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+  .logo span { color: var(--text-dim); font-size: 9px; display: block; letter-spacing: 1px; }
+  header .flex { flex: 1; }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    box-shadow: none;
+    transition: all .3s;
+    flex-shrink: 0;
+  }
+  .status-dot.connected {
+    background: #00ff88;
+    box-shadow: 0 0 8px #00ff88;
+    animation: pulse 2s infinite;
+  }
+  .status-dot.error { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .5; }
+  }
+
+  /* ─── IP SETUP BAR ─── */
+  #setup-bar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  #setup-bar label { font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); white-space: nowrap; }
+  #ip-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 7px 10px;
+    outline: none;
+  }
+  #ip-input:focus { border-color: var(--accent); }
+  .btn-sm {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--font-main);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 7px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-sm:active { opacity: .8; }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 16px;
+  }
+  .tab {
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    transition: all .2s;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ─── MAIN VIEW ─── */
+  #view-controller, #view-settings { padding: 16px; flex: 1; }
+  #view-settings { display: none; }
+
+  /* ─── ACTIVE INFO BAR ─── */
+  .active-info {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .active-info label { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
+  .active-name {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+  }
+  .active-key {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+  }
+
+  /* ─── GRID ─── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  /* ─── BUTTON CARD ─── */
+  .btn-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .15s, background .15s, transform .1s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 80px;
+  }
+  .btn-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 50%, var(--accent) 0%, transparent 70%);
+    transition: opacity .3s;
+  }
+  .btn-card:active { transform: scale(.97); }
+  .btn-card:active::before { opacity: .07; }
+
+  .btn-card.active {
+    background: var(--active-bg);
+    border-color: var(--active-border);
+    box-shadow: 0 0 0 1px var(--active-border), 0 4px 20px rgba(0,229,255,.15);
+  }
+  .btn-card.active::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .btn-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .btn-card.active .btn-num { color: var(--accent); }
+
+  .btn-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    word-break: break-word;
+  }
+  .btn-card.active .btn-name { color: #fff; }
+
+  .btn-key {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-top: auto;
+  }
+  .btn-card.active .btn-key { color: rgba(0,229,255,.7); }
+
+  /* active badge */
+  .badge-live {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: var(--accent);
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: bold;
+    padding: 2px 5px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    display: none;
+  }
+  .btn-card.active .badge-live { display: block; }
+
+  /* ─── SETTINGS ─── */
+  .settings-section {
+    margin-bottom: 20px;
+  }
+  .settings-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+
+  .setting-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    width: 36px;
+    flex-shrink: 0;
+  }
+  .setting-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 10px;
+    outline: none;
+  }
+  .setting-input:focus { border-color: var(--accent); }
+  .setting-key {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* Group count control */
+  .count-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .count-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .2s;
+  }
+  .count-btn:active { border-color: var(--accent); }
+  .count-val {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    color: var(--accent);
+    min-width: 40px;
+    text-align: center;
+  }
+
+  .save-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font-main);
+    font-weight: 900;
+    font-size: 15px;
+    padding: 14px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    margin-top: 8px;
+  }
+  .save-btn:active { opacity: .85; }
+
+  /* toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1a2a1a;
+    border: 1px solid #00ff88;
+    color: #00ff88;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    opacity: 0;
+    transition: all .3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.error { background: #2a1a1a; border-color: var(--accent2); color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">
+      VSC <span>VIDEO SWITCHER CTRL</span>
+    </div>
+  </div>
+  <div class="flex"></div>
+  <div class="status-dot" id="dot"></div>
+</header>
+
+<div id="setup-bar">
+  <label>PC IP:</label>
+  <input id="ip-input" type="text" placeholder="192.168.1.100" inputmode="decimal">
+  <button class="btn-sm" onclick="saveIP()">TEST</button>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('controller')">CONTROLLER</div>
+  <div class="tab" onclick="switchTab('settings')">SETTINGS</div>
+</div>
+
+<!-- CONTROLLER VIEW -->
+<div id="view-controller">
+  <div class="active-info">
+    <div>
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:1px;margin-bottom:3px;">ACTIVE</div>
+      <div class="active-name" id="active-label">— NONE —</div>
+    </div>
+    <div class="active-key" id="active-key">—</div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- SETTINGS VIEW -->
+<div id="view-settings">
+  <div class="settings-section">
+    <div class="settings-title">จำนวนกลุ่ม</div>
+    <div class="count-control">
+      <button class="count-btn" onclick="changeCount(-1)">−</button>
+      <div class="count-val" id="count-val">8</div>
+      <button class="count-btn" onclick="changeCount(1)">+</button>
+    </div>
+    <div style="font-size:11px;color:var(--text-dim);margin-top:8px;">สูงสุด 20 กลุ่ม</div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">ตั้งชื่อกลุ่ม</div>
+    <div id="name-inputs"></div>
+  </div>
+
+  <button class="save-btn" onclick="saveSettings()">SAVE SETTINGS</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let state = {
+  ip: '',
+  groupCount: 8,
+  names: {},
+  active: null,
+  connected: false
+};
+
+function load() {
+  const saved = localStorage.getItem('vsc_state');
+  if (saved) Object.assign(state, JSON.parse(saved));
+  document.getElementById('ip-input').value = state.ip || '';
+  document.getElementById('count-val').textContent = state.groupCount;
+}
+function save() {
+  localStorage.setItem('vsc_state', JSON.stringify(state));
+}
+
+// ─── IP ──────────────────────────────────────────────────
+function serverURL() {
+  const ip = state.ip.trim();
+  if (!ip) return null;
+  return `http://${ip}:8765`;
+}
+
+async function saveIP() {
+  state.ip = document.getElementById('ip-input').value.trim();
+  save();
+  await testConnection();
+}
+
+async function testConnection() {
+  const url = serverURL();
+  if (!url) return;
+  const dot = document.getElementById('dot');
+  dot.className = 'status-dot';
+  try {
+    const r = await fetch(url + '/', { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      dot.className = 'status-dot connected';
+      state.connected = true;
+      showToast('✓ เชื่อมต่อสำเร็จ');
+    } else throw new Error();
+  } catch {
+    dot.className = 'status-dot error';
+    state.connected = false;
+    showToast('✗ เชื่อมต่อไม่ได้', true);
+  }
+}
+
+// ─── PRESS ───────────────────────────────────────────────
+async function pressGroup(n) {
+  // Update active state immediately
+  state.active = n;
+  renderGrid();
+  updateActiveBar();
+
+  const url = serverURL();
+  if (!url) { showToast('✗ ยังไม่ได้ตั้ง IP', true); return; }
+
+  try {
+    const r = await fetch(url + '/press', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ group: n }),
+      signal: AbortSignal.timeout(3000)
+    });
+    const data = await r.json();
+    if (r.ok) {
+      showToast(`▶ ${getGroupName(n)} — Ctrl+${n}`);
+    } else {
+      showToast('✗ ' + (data.detail || 'Error'), true);
+    }
+  } catch(e) {
+    showToast('✗ ส่งไม่ได้ ตรวจ server', true);
+    document.getElementById('dot').className = 'status-dot error';
+  }
+}
+
+// ─── UI HELPERS ──────────────────────────────────────────
+function getGroupName(n) {
+  return state.names[n] || `Group ${n}`;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= state.groupCount; i++) {
+    const isActive = state.active === i;
+    const div = document.createElement('div');
+    div.className = 'btn-card' + (isActive ? ' active' : '');
+    div.innerHTML = `
+      <div class="btn-num">C${String(i).padStart(2,'0')}</div>
+      <div class="btn-name">${getGroupName(i)}</div>
+      <div class="btn-key">Ctrl + ${i}</div>
+      <div class="badge-live">LIVE</div>
+    `;
+    div.addEventListener('click', () => pressGroup(i));
+    grid.appendChild(div);
+  }
+}
+
+function updateActiveBar() {
+  const n = state.active;
+  document.getElementById('active-label').textContent = n ? getGroupName(n) : '— NONE —';
+  document.getElementById('active-key').textContent = n ? `Ctrl+${n}` : '—';
+}
+
+function renderNameInputs() {
+  const container = document.getElementById('name-inputs');
+  container.innerHTML = '';
+  for (let i = 1; i <= state.groupCount; i++) {
+    const row = document.createElement('div');
+    row.className = 'setting-row';
+    row.innerHTML = `
+      <div class="setting-num">C${String(i).padStart(2,'0')}</div>
+      <input class="setting-input" id="name-${i}" type="text"
+        placeholder="Group ${i}" value="${state.names[i] || ''}">
+      <div class="setting-key">Ctrl+${i}</div>
+    `;
+    container.appendChild(row);
+  }
+}
+
+// ─── COUNT ───────────────────────────────────────────────
+function changeCount(delta) {
+  state.groupCount = Math.max(1, Math.min(20, state.groupCount + delta));
+  document.getElementById('count-val').textContent = state.groupCount;
+  renderNameInputs();
+}
+
+// ─── TABS ────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0) === (tab === 'controller'));
+  });
+  document.getElementById('view-controller').style.display = tab === 'controller' ? '' : 'none';
+  document.getElementById('view-settings').style.display  = tab === 'settings'   ? '' : 'none';
+  if (tab === 'settings') renderNameInputs();
+}
+
+// ─── SAVE SETTINGS ───────────────────────────────────────
+function saveSettings() {
+  for (let i = 1; i <= state.groupCount; i++) {
+    const val = document.getElementById('name-' + i)?.value.trim();
+    if (val) state.names[i] = val;
+    else delete state.names[i];
+  }
+  save();
+  renderGrid();
+  updateActiveBar();
+  switchTab('controller');
+  showToast('✓ บันทึกแล้ว');
+}
+
+// ─── TOAST ───────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 2200);
+}
+
+// ─── INIT ────────────────────────────────────────────────
+load();
+renderGrid();
+updateActiveBar();
+if (state.ip) testConnection();
+</script>
+</body>
+</html>
