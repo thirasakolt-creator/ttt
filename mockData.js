@@ -16,7 +16,9 @@ const CFG = {
     { id: 'p-car', name: 'ค่างวดรถ', type: 'recurring', orbitLevel: 2, size: 0.46, initialAngle: 2.6, rotationSpeed: 0.4, texture: 'rocky', description: 'ค่างวดรถยนต์', mockBalance: 7200 },
     { id: 'p-util', name: 'สาธารณูปโภค', type: 'recurring', orbitLevel: 2, size: 0.36, initialAngle: 4.7, rotationSpeed: 0.6, texture: 'lava', description: 'ค่าไฟ ค่าน้ำ ค่าอินเทอร์เน็ต', mockBalance: 2800 },
     { id: 'p-self', name: 'ใช้จ่ายส่วนตัว', type: 'other', orbitLevel: 3, size: 0.52, initialAngle: 1.0, rotationSpeed: 0.25, texture: 'gas', description: 'ค่าใช้จ่ายส่วนตัวทั่วไป', mockBalance: 4150 },
-    { id: 'p-trip', name: 'ท่องเที่ยว', type: 'other', orbitLevel: 3, size: 0.42, initialAngle: 4.1, rotationSpeed: 0.35, texture: 'ocean', description: 'เป้าหมายออมเพื่อเที่ยว', mockBalance: 12000 }
+    { id: 'p-trip', name: 'ท่องเที่ยว', type: 'saving', orbitLevel: 3, size: 0.42, initialAngle: 4.1, rotationSpeed: 0.35, texture: 'ocean', description: 'เป้าหมายออมเพื่อเที่ยว', mockBalance: 12000 }
+  ,
+    { id: 'p-save', name: 'เงินออมฉุกเฉิน', type: 'saving', orbitLevel: 3, size: 0.45, initialAngle: 2.55, rotationSpeed: 0.3, texture: 'ice', description: 'เงินออมสำรองฉุกเฉิน', mockBalance: 0 }
   ],
   incomeSources: ['เงินเดือน', 'ธุรกิจ', 'ดอกเบี้ย/ปันผล', 'ฟรีแลนซ์', 'อื่น ๆ']
 };
