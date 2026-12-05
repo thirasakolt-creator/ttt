@@ -19,7 +19,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Sarabun,'Noto 
 #bar{left:50%;bottom:.5em;transform:translateX(-50%);display:flex;gap:.5em}
 .kpi{padding:.25em .8em;text-align:center;min-width:7em}.kpi small{font-size:.6em;opacity:.75}.kpi b{display:block;font-size:1em}
 .inc{color:#4ade80}.exp{color:#f87171}.bal{color:#ffd466}
-#nav{left:calc(.6em + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.2em;padding:.25em}
+#nav{z-index:17;left:calc(.6em + env(safe-area-inset-left,0px));top:55%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.2em;padding:.25em}
 #nav button,#hudbtn,.ib{background:none;border:0;color:#cfd8ff;font:inherit;font-size:.62em;padding:.3em .5em;border-radius:.6em;display:block;text-align:center;min-width:3.6em}
 #nav button span{display:block;font-size:1.3em}#nav button.on{background:rgba(255,212,102,.18);color:#ffd466}
 #hudbtn{right:calc(.7em + env(safe-area-inset-right,0px));bottom:.5em;font-size:.9em;padding:.3em .55em}
@@ -36,7 +36,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Sarabun,'Noto 
 .err{color:#f87171;font-size:.8em;min-height:1.1em}
 #ctx{position:absolute;z-index:18;display:none;padding:.25em;font-size:.75em}#ctx button{display:block;width:100%;background:none;border:0;color:#fff;font:inherit;padding:.5em .9em;text-align:left}
 #toast{position:absolute;left:50%;top:3.3em;transform:translateX(-50%);z-index:30;padding:.5em 1em;font-size:.75em;display:none;max-width:80%;text-align:center}
-#screen{position:absolute;inset:0;z-index:15;background:rgba(2,3,10,.92);display:none;padding:2.6em 5em 3em;overflow:auto;font-size:.85em}
+#screen{position:absolute;inset:0;z-index:15;background:rgba(2,3,10,.94);display:none;padding:1em 1em 1em 5.6em;overflow:auto;font-size:.72em}
 #screen h2{color:#ffd466}#screen .tag{display:inline-block;background:#ffc83a;color:#221;font-size:.6em;padding:.1em .6em;border-radius:1em;margin-left:.5em}
 #offline{position:absolute;top:0;left:0;right:0;background:#b91c1c;text-align:center;font-size:.7em;padding:.3em;z-index:40;display:none}
 #rot{position:fixed;inset:0;background:#02030a;color:#ffd466;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.2em;z-index:99;font-size:20px;text-align:center}
@@ -91,7 +91,7 @@ function glowTex(a,b){const c=document.createElement('canvas');c.width=c.height=
 const ADD=THREE.AdditiveBlending,glow=(t,s,o=1)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,blending:ADD,depthWrite:false,transparent:true,opacity:o}));m.scale.set(s,s,1);return m};
 // ---------- scene ----------
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,16/9,.1,400);cam.position.set(0,8.5,12.5);cam.lookAt(0,0,0);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,16/9,.1,400);cam.position.set(0,8.5,12.5);cam.lookAt(0,-.9,0);
 scene.add(new THREE.AmbientLight(0x2a3a66,.55));
 const sunLight=new THREE.PointLight(0xffe6c0,1.9,0);scene.add(sunLight);
 const gW=glowTex('rgba(255,255,255,1)','rgba(255,200,90,.45)'),gB=glowTex('rgba(160,200,255,.9)','rgba(80,120,255,.3)');
@@ -162,4 +162,4 @@ let sel=null;
 function select(t){if(sel)sel.ring.visible=false;sel=t;const i=$('#info');if(!t){i.style.display='none';return}
  t.ring.material.color.set(0xffd466);t.ring.visible=true;i.style.display='block';i.innerHTML=`<h4>${t.name}</h4><p>${TYPE[t.type]||'ดวงอาทิตย์'}</p><p class="bal">${fmt(t.mockBalance)}</p><p style="font-size:.85em">แตะสองครั้ง = รายละเอียด<br>กดค้าง = เมนู · ลาก = โอน</p>`;gsap.fromTo(i,{opacity:0,x:12},{opacity:1,x:0,duration:.25})}
 const ctx=$('#ctx');
-function ctxMenu(t,x,y){const b=stage.getBoundingClientRect();select(t);ctx.
+function ctxMenu(t,x,y){const b=stage.getBoundingClientRect
