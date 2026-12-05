@@ -11,7 +11,7 @@ const norm=r=>({id:String(r.id),name:clean(r.name)||'?',type:['person','recurrin
 const toRow=(p,o)=>({owner:o,id:p.id,name:p.name,type:p.type,orbit_level:p.orbitLevel,size:p.size,initial_angle:p.initialAngle,rotation_speed:p.rotationSpeed,texture:p.texture,description:p.description,mock_balance:0,linked_user:p.linkedUser||null});
 const fromRow=r=>norm({id:r.id,name:r.name,type:r.type,orbitLevel:r.orbit_level,size:r.size,initialAngle:r.initial_angle,rotationSpeed:r.rotation_speed,texture:r.texture,description:r.description,linkedUser:r.linked_user});
 const dn=u=>u.user_metadata&&u.user_metadata.display_name,ph0=u=>u.user_metadata&&u.user_metadata.phone;
-const summ=(B,name,ph,pl)=>{const sav=new Set(pl.filter(p=>p.type==='saving').map(p=>'planet:'+p.id)),S=f=>r2(Object.entries(B).filter(([k])=>f(k)).reduce((a,[,v])=>a+v,0));return{name:clean(name)||'ผู้ใช้',phone:ph||'',balance:r2(B.wallet||0),income:-S(k=>k.startsWith('income:')),expense:S(k=>k.startsWith('planet:')&&!sav.has(k)),saving:S(k=>sav.has(k))}};
+const summ=(B,name,ph,pl)=>{const sav=new Set(pl.filter(p=>p.type==='saving').map(p=>'planet:'+p.id)),S=f=>r2(Object.entries(B).filter(([k])=>f(k)).reduce((a,[,v])=>a+v,0));return{name:clean(name)||'ผู้ใช้',phone:ph||'',balance:r2(B.wallet||0),income:0-S(k=>k.startsWith('income:')),expense:S(k=>k.startsWith('planet:')&&!sav.has(k)),saving:S(k=>sav.has(k))}};
 const withBal=(rows,B)=>rows.map(p=>({...p,mockBalance:r2(B['planet:'+p.id]||0)}));
 const ERR={insufficient:'ยอดเงินไม่พอ',amount:'จำนวนเงินไม่ถูกต้อง',forbidden:'ไม่อนุญาตรายการนี้'};
 let cur=null;const db=()=>J('fu_db_'+cur.id),put=d=>W('fu_db_'+cur.id,d),lb=d=>{const B={};(d.ledger||[]).forEach(e=>B[e.account]=(B[e.account]||0)+e.amount);return B};
