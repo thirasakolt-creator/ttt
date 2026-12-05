@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;background:#000;overflow:hidden;font-family:Sarabun,'Noto Sans Thai',system-ui,sans-serif;color:#eef3ff;overscroll-behavior:none;touch-action:none}
-#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#02030a;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:100vw;height:100vh;height:100dvh;font-size:16px;transform:translate(-50%,-50%);background:#02030a;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .glass{background:rgba(10,14,30,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.13);border-radius:.8em}
 .abs{position:absolute;z-index:5}
@@ -44,10 +44,12 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Sarabun,'Noto 
 @keyframes rt{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rot{display:flex}#stage{display:none}}
 #auth{z-index:50;background:#02030a}
+#boot{position:absolute;inset:0;z-index:60;background:#02030a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;color:#ffd466;text-align:center;padding:1em}
 </style></head><body>
 <div id="rot"><i></i><div>กรุณาหมุนโทรศัพท์เป็นแนวนอน</div></div>
 <div id="stage">
 <canvas id="cv"></canvas>
+<div id="boot"><div>✦ กำลังโหลดจักรวาล…</div><small id="bootmsg" style="font-size:.7em;color:#9aa;max-width:92%;word-break:break-all"></small><small style="font-size:.6em;opacity:.5">v6</small></div>
 <div id="offline">ไม่มีการเชื่อมต่ออินเทอร์เน็ต — แอปนี้ต้องใช้อินเทอร์เน็ต</div>
 <div id="tl" class="abs glass hudp"><span style="font-size:1.6em;color:#ffd466">✦</span><div><b>Financial Universe</b><small>จักรวาลการเงิน</small></div><button class="ib" id="install" style="display:none">⬇ ติดตั้ง</button></div>
 <div id="tr" class="abs glass hudp"><b id="uname"></b><small id="udate"></small></div>
@@ -65,6 +67,12 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Sarabun,'Noto 
 <div class="mask" id="auth"><div class="card"><h3 id="a_t"></h3><div id="a_nw" class="grid"><div><label>ชื่อที่แสดง</label><input id="a_n" maxlength="24"></div><div><label>เบอร์โทร</label><input id="a_ph" inputmode="tel" maxlength="12" placeholder="0812345678"></div></div><div class="grid"><div><label>อีเมล</label><input id="a_em" type="email" autocomplete="email"></div><div><label>รหัสผ่าน</label><input id="a_pw" type="password" autocomplete="current-password"></div></div><div class="err" id="a_err"></div><div class="row"><button class="b1" id="a_go"></button></div><p id="a_sw" style="font-size:.75em;color:#ffd466;margin-top:.5em;text-decoration:underline"></p><p id="a_mode" style="font-size:.65em;opacity:.65;margin-top:.4em"></p></div></div>
 <div class="mask" id="mask"><div class="card" id="card"></div></div>
 </div>
+<script>
+window.bootErr=function(m){var e=document.getElementById('bootmsg');if(e){e.style.color='#f87171';e.textContent+=' '+m}};
+addEventListener('error',function(e){bootErr('['+(e.message||(e.target&&(e.target.src||e.target.href))||'error')+' '+String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+']')},true);
+addEventListener('unhandledrejection',function(e){bootErr('['+String(e.reason&&e.reason.message||e.reason)+']')});
+setTimeout(function(){var b=document.getElementById('boot');if(b&&b.style.display!=='none')bootErr('(ค้างนานเกินไป — ตรวจอินเทอร์เน็ต หรือรีเฟรชแบบล้างแคช)')},10000);
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -162,4 +170,104 @@ let sel=null;
 function select(t){if(sel)sel.ring.visible=false;sel=t;const i=$('#info');if(!t){i.style.display='none';return}
  t.ring.material.color.set(0xffd466);t.ring.visible=true;i.style.display='block';i.innerHTML=`<h4>${t.name}</h4><p>${TYPE[t.type]||'ดวงอาทิตย์'}</p><p class="bal">${fmt(t.mockBalance)}</p><p style="font-size:.85em">แตะสองครั้ง = รายละเอียด<br>กดค้าง = เมนู · ลาก = โอน</p>`;gsap.fromTo(i,{opacity:0,x:12},{opacity:1,x:0,duration:.25})}
 const ctx=$('#ctx');
-function ctxMenu(t,x,y){const b=stage.getBoundingClientRect
+function ctxMenu(t,x,y){const b=stage.getBoundingClientRect();select(t);ctx.innerHTML='<button data-a="d">ดูรายละเอียด</button><button data-a="t">จำลองการโอน</button><button data-a="c">ปิด</button>';ctx.style.display='block';ctx.style.left=Math.min(x-b.left,b.width-ctx.offsetWidth-8)+'px';ctx.style.top=Math.min(y-b.top,b.height-ctx.offsetHeight-8)+'px';
+ ctx.onclick=e=>{const a=e.target.dataset.a;ctx.style.display='none';if(a==='d')detail(t);if(a==='t')toast('ลากดาวไปวางบนดาวดวงอื่นหรือดวงอาทิตย์เพื่อจำลองการโอน')}}
+// star tap
+function starTap(){gsap.fromTo(starMesh.scale,{x:.7,y:.7,z:.7},{x:1,y:1,z:1,duration:.25,yoyo:true,repeat:1,ease:'power2.out'});gsap.fromTo(starGlow.material,{opacity:.8},{opacity:1,duration:.25,yoyo:true,repeat:1});gsap.fromTo(starGlow.scale,{x:3.4,y:3.4},{x:7,y:7,duration:.3,yoyo:true,repeat:1,onComplete:()=>incomeModal()})}
+// ---------- interaction ----------
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.4),tmp=new THREE.Vector3();
+function setRay(e){const b=cv.getBoundingClientRect();ndc.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1);ray.setFromCamera(ndc,cam)}
+const pick=e=>{setRay(e);const h=ray.intersectObjects(pickables,false)[0];return h?h.object.userData:null};
+let ptr=null,drag=null,hover=null,last={t:0,hit:null};
+cv.addEventListener('pointerdown',e=>{ctx.style.display='none';if(ptr)return;cv.setPointerCapture(e.pointerId);const hit=pick(e);ptr={id:e.pointerId,x:e.clientX,y:e.clientY,hit,drag:false,lp:false};
+ if(hit&&hit.kind!=='star')ptr.timer=setTimeout(()=>{if(ptr&&!ptr.drag){ptr.lp=true;navigator.vibrate&&navigator.vibrate(20);ctxMenu(hit,e.clientX,e.clientY)}},550)});
+cv.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;
+ if(!ptr.drag&&!ptr.lp&&ptr.hit&&ptr.hit.kind!=='star'&&Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y)>12){ptr.drag=true;clearTimeout(ptr.timer);startDrag(ptr.hit,e)}
+ if(ptr.drag)moveDrag(e)});
+const up=e=>{if(!ptr||e.pointerId!==ptr.id)return;clearTimeout(ptr.timer);const p=ptr;ptr=null;
+ if(p.drag)endDrag(e.type==='pointercancel');else if(!p.lp&&e.type==='pointerup'&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<=12)tap(p.hit)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function tap(h){const n=performance.now(),dbl=h&&last.hit===h&&n-last.t<320;last={t:n,hit:h};
+ if(!h){select(null);return}if(h.kind==='star'){starTap();return}select(h);if(dbl)detail(h)}
+function startDrag(src,e){drag=src;select(null);tpts.length=0;ghost.visible=trail.visible=true;trail.material.opacity=1;ghost.material.opacity=1;
+ targets.forEach(t=>{if(t!==src){t.ring.material.color.set(0x4ade80);t.ring.visible=true}});moveDrag(e)}
+function moveDrag(e){setRay(e);if(!ray.ray.intersectPlane(plane,tmp))return;if(tmp.length()>9)tmp.setLength(9);ghost.position.copy(tmp);
+ hover=null;let best=1e9;targets.forEach(t=>{if(t===drag)return;const d=t.pos.distanceTo(tmp);if(d<t.base+.7&&d<best){best=d;hover=t}})}
+function endDrag(cancel){const src=drag,tgt=cancel?null:hover;drag=null;hover=null;targets.forEach(t=>t.ring.visible=false);
+ const fin=()=>{gsap.to([trail.material,ghost.material],{opacity:0,duration:.5,onComplete:()=>{trail.visible=ghost.visible=false}})};
+ if(tgt){gsap.to(ghost.position,{x:tgt.pos.x,y:tgt.pos.y,z:tgt.pos.z,duration:.25,ease:'power2.in',onComplete:()=>{gsap.fromTo(ghost.scale,{x:.9,y:.9},{x:4,y:4,duration:.4,onComplete:()=>ghost.scale.set(.9,.9,1)});fin();transferModal(src,tgt)}})}
+ else{fin();if(!cancel)toast('ปล่อยลงบนดาวหรือดวงอาทิตย์เพื่อจำลองการโอน')}}
+document.addEventListener('gesturestart',e=>e.preventDefault());
+// ---------- nav / screens ----------
+const INP='style="width:100%;padding:.4em;border-radius:.5em;background:#0a0d1c;color:#fff;border:1px solid #445;user-select:text;-webkit-user-select:text"';
+const OR=()=>CFG.orbits.map(o=>`<option value="${o.level}">วงที่ ${o.level} · ${o.name}</option>`).join('');
+const KIND={income:'รายรับ',expense:'รายจ่าย',transfer:'โอน',move:'ย้ายเงิน',saving:'ออมเงิน'};
+const gap=(lv,skip)=>{const own=CFG.planets.filter(p=>p.orbitLevel===lv&&p.id!==skip).map(p=>p.initialAngle%6.2832).sort((a,b)=>a-b);if(!own.length)return 0;let ang=0,g=-1;own.forEach((a,i)=>{const d=(i+1<own.length?own[i+1]:own[0]+6.2832)-a;if(d>g){g=d;ang=(a+d/2)%6.2832}});return ang};
+function famHtml(){const m=CFG.planets.filter(p=>p.type==='person'),sl='padding:.3em;border-radius:.5em;background:#0a0d1c;color:#fff;border:1px solid #445';
+ return `<p style="margin:.6em 0">สมาชิกในจักรวาล ${m.length} คน (🔗 = ผูกกับบัญชีจริงด้วยเบอร์โทร)</p>`+m.map(p=>`<div class="glass" style="display:flex;gap:.5em;align-items:center;padding:.3em .8em;margin:.3em 0;max-width:36em"><span style="flex:1">${p.name}${p.linkedUser?' 🔗':''}</span><select data-or="${p.id}" style="${sl}">${OR().replace(`value="${p.orbitLevel}"`,`value="${p.orbitLevel}" selected`)}</select><button class="b2" data-del="${p.id}">ลบ</button></div>`).join('')+`<p style="margin:.8em 0 .2em;font-size:.8em">เพิ่มสมาชิกด้วยเบอร์โทร</p><div class="row" style="justify-content:flex-start;max-width:36em;align-items:flex-end"><div style="flex:1"><label style="font-size:.7em">เบอร์โทรของสมาชิก</label><input id="m_ph" inputmode="tel" maxlength="12" ${INP}></div><div><label style="font-size:.7em">วงโคจร</label><select id="m_or" style="${sl}">${OR()}</select></div><button class="b1" id="m_add">เพิ่ม</button></div>`}
+const SL='padding:.3em;border-radius:.5em;background:#0a0d1c;color:#fff;border:1px solid #445';
+function starsHtml(){const m=CFG.planets.filter(p=>p.type!=='person'),T=(v,t)=>`<option value="${v}"${v===t?' selected':''}>${v==='saving'?'ออมเงิน':'ใช้จ่าย'}</option>`;
+ return `<p style="margin:.6em 0">ดาวรายจ่ายและเงินออม ${m.length} ดวง — เพิ่ม แก้ชื่อ เปลี่ยนประเภท/วงโคจร หรือลบได้อิสระ · ลากดวงอาทิตย์ไปวางที่ดาวเพื่อโอน</p>`+m.map(p=>{const t=p.type==='saving'?'saving':'other';return `<div class="glass" style="display:flex;gap:.4em;align-items:center;padding:.3em .6em;margin:.3em 0;max-width:46em"><div style="flex:1;min-width:6em"><input data-nm="${p.id}" maxlength="24" value="${p.name}" ${INP}></div><small style="min-width:6em;text-align:right;opacity:.8">${fmt(p.mockBalance)}</small><select data-tp="${p.id}" style="${SL}">${T('other',t)}${T('saving',t)}</select><select data-or="${p.id}" style="${SL}">${OR().replace(`value="${p.orbitLevel}"`,`value="${p.orbitLevel}" selected`)}</select><button class="b2" data-del="${p.id}">ลบ</button></div>`}).join('')+`<p style="margin:.8em 0 .2em;font-size:.8em">เพิ่มดาวใหม่</p><div class="row" style="justify-content:flex-start;max-width:46em;align-items:flex-end"><div style="flex:1"><label style="font-size:.7em">ชื่อ (เช่น ค่าไฟ, ผ่อนมือถือ, เงินออมลูก)</label><input id="n_nm" maxlength="24" ${INP}></div><div><label style="font-size:.7em">ประเภท</label><select id="n_tp" style="${SL}"><option value="other">ใช้จ่าย/ชำระหนี้</option><option value="saving">ออมเงิน</option></select></div><div><label style="font-size:.7em">วงโคจร</label><select id="n_or" style="${SL}">${OR()}</select></div><button class="b1" id="n_add">เพิ่ม</button></div>`}
+function setHtml(){const e=data.user.email.replace(/[<>&"'`]/g,'');return `<p style="margin:.6em 0 .3em">บัญชี: ${e}</p><div class="row" style="justify-content:flex-start;max-width:38em;align-items:flex-end"><div style="flex:1"><label style="font-size:.7em">ชื่อที่แสดง</label><input id="s_name" maxlength="24" value="${CFG.user.name}" ${INP}></div><div style="flex:1"><label style="font-size:.7em">เบอร์โทร</label><input id="s_ph" inputmode="tel" maxlength="12" value="${CFG.user.phone||''}" ${INP}></div><button class="b1" id="s_save">บันทึก</button><button class="b2" id="s_fs">เต็มจอ</button><button class="b2" id="s_out">ออกจากระบบ</button></div><p style="font-size:.65em;opacity:.6;margin-top:.3em">${Store.mode==='local'?'โหมดทดลอง: ข้อมูลเก็บในเครื่องนี้':'เชื่อมต่อ Supabase'}</p>`}
+function bindScreen(k,s){const q=x=>s.querySelector(x),run=f=>async()=>{try{await f()}catch(e){toast(e.message||'เกิดข้อผิดพลาด')}};
+ if(k==='history')Store.history().then(r=>{q('#hist').innerHTML=r.length?r.map(x=>`<div class="glass" style="display:flex;justify-content:space-between;padding:.3em .8em;margin:.25em 0;max-width:36em"><span>${x.date} · ${KIND[x.kind]||''} · ${x.memo}</span><b class="${x.amount>=0?'inc':'exp'}">${x.amount>=0?'+':''}${fmt(x.amount)}</b></div>`).join(''):'ยังไม่มีรายการ'}).catch(e=>q('#hist').textContent=e.message);
+ if(k==='family')q('#m_add').onclick=run(async()=>{const ph=Store.phone(q('#m_ph').value),lv=+q('#m_or').value;
+  if(!ph)throw Error('เบอร์โทรไม่ถูกต้อง');if(CFG.planets.filter(p=>p.type==='person').length>=12)throw Error('เพิ่มได้สูงสุด 12 คน');
+  const u=await Store.findByPhone(ph);if(!u)throw Error('ไม่พบผู้ใช้เบอร์นี้ (ต้องสมัครสมาชิกก่อน)');if(u.id===data.user.id)throw Error('นี่คือเบอร์ของคุณเอง');if(CFG.planets.some(p=>p.linkedUser===u.id))throw Error('เพิ่มบุคคลนี้แล้ว');
+  await Store.addMember({id:'m-'+Date.now().toString(36),name:u.name,type:'person',orbitLevel:lv,size:.38,initialAngle:gap(lv),rotationSpeed:.5,texture:['ocean','ice','desert','rocky'][CFG.planets.length%4],description:'สมาชิกครอบครัว',linkedUser:u.id});location.reload()});
+  s.querySelectorAll('[data-or]').forEach(x=>x.onchange=run(async()=>{const lv=+x.value;await Store.setOrbit(x.dataset.or,lv,gap(lv,x.dataset.or));location.reload()}));
+  s.querySelectorAll('[data-del]').forEach(b=>b.onclick=run(async()=>{const p=CFG.planets.find(x=>x.id===b.dataset.del);if(p&&p.type==='saving'&&p.mockBalance)throw Error('ยังมียอดเงินออมคงเหลือ ย้ายเงินออกก่อนจึงลบได้');await Store.removeMember(b.dataset.del);location.reload()}));
+ if(k==='stars'){q('#n_add').onclick=run(async()=>{const n=Store.clean(q('#n_nm').value),lv=+q('#n_or').value,tp=q('#n_tp').value;if(!n)throw Error('กรุณากรอกชื่อ');if(CFG.planets.length>=30)throw Error('ดาวครบจำนวนสูงสุดแล้ว (30)');
+  await Store.addMember({id:'s-'+Date.now().toString(36),name:n,type:tp,orbitLevel:lv,size:tp==='saving'?.45:.4,initialAngle:gap(lv),rotationSpeed:.4,texture:tp==='saving'?['ice','ocean'][CFG.planets.length%2]:['rocky','desert','gas','lava'][CFG.planets.length%4],description:tp==='saving'?'เงินออม':'รายจ่าย'});location.reload()});
+  s.querySelectorAll('[data-nm]').forEach(x=>x.onchange=run(async()=>{await Store.editPlanet(x.dataset.nm,{name:x.value});location.reload()}));
+  s.querySelectorAll('[data-tp]').forEach(x=>x.onchange=run(async()=>{await Store.editPlanet(x.dataset.tp,{type:x.value});location.reload()}))}
+ if(k==='settings'){q('#s_save').onclick=run(async()=>{await Store.saveProfile(q('#s_name').value,q('#s_ph').value);location.reload()});q('#s_fs').onclick=()=>{const e=document.documentElement;e.requestFullscreen?e.requestFullscreen():toast('เบราว์เซอร์นี้ไม่รองรับเต็มจอ — ให้ติดตั้งเป็นแอป (เพิ่มลงหน้าจอโฮม)')};q('#s_out').onclick=run(async()=>{await Store.signOut();location.reload()})}}
+const SCR={history:['ประวัติรายการ','รายการเดินบัญชีกระเป๋าเงินของคุณ (50 รายการล่าสุด)'],reports:['รายงาน','รายงานและกราฟวิเคราะห์การเงินจะมาใน Phase 5'],stars:['ดาวรายจ่าย & เงินออม','ใช้จ่าย/ชำระหนี้ และโอนออมเงิน — ปรับได้ทั้งหมด'],family:['ครอบครัว','สมาชิกในวงโคจรที่ 1 ของจักรวาลคุณ (สูงสุด 8 คน)'],settings:['ตั้งค่า','']};
+const NAV=[['universe','🪐','จักรวาล'],['history','🕘','ประวัติ'],['reports','📊','รายงาน'],['family','👨‍👩‍👧','ครอบครัว'],['stars','💫','ดาวของฉัน'],['settings','⚙️','ตั้งค่า']];
+$('#nav').innerHTML=NAV.map(n=>`<button data-n="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join('');
+function go(k){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===k));const s=$('#screen');if(k==='universe'){s.style.display='none';return}
+ let h=`<h2>${SCR[k][0]}${['family','settings','history','stars'].includes(k)?'':'<span class="tag">ต้นแบบ</span>'}</h2><p style="margin-top:.6em;opacity:.85">${SCR[k][1]}</p>`;
+ if(k==='history')h+='<div id="hist" style="margin-top:.6em">กำลังโหลด…</div>';if(k==='stars')h+=starsHtml();if(k==='family')h+=famHtml();if(k==='settings')h+=setHtml()+`<p style="margin:.8em 0 .3em">คุณภาพกราฟิก</p><div class="row" style="justify-content:flex-start"><button class="b2" data-q="high">สูง</button><button class="b2" data-q="low">ประหยัด</button></div><p style="margin-top:1em;opacity:.7;font-size:.85em">ติดตั้งแอป: Android/Chrome กดปุ่ม “ติดตั้ง” ที่มุมซ้ายบน · iPhone กดแชร์ → เพิ่มลงในหน้าจอโฮม</p>`;
+ s.innerHTML=h;s.style.display='block';bindScreen(k,s);s.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{auto=false;setQuality(b.dataset.q);toast('ปรับคุณภาพ: '+b.textContent)})}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.n));go('universe');
+// ---------- PWA / connectivity / orientation ----------
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#install').style.display='block'});
+$('#install').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;$('#install').style.display='none'}};
+const off=()=>$('#offline').style.display=navigator.onLine?'none':'block';addEventListener('online',off);addEventListener('offline',off);off();
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('pointerdown',()=>{const e=document.documentElement;(e.requestFullscreen?e.requestFullscreen():Promise.resolve()).catch(()=>{}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}})},{once:true});
+// ---------- resize / quality / loop ----------
+let SW=1,SH=1,q='high',auto=true;
+function resize(){const w=innerWidth,h=innerHeight,a=w/h;stage.style.width=w+'px';stage.style.height=h+'px';stage.style.fontSize=Math.max(12,Math.min(26,h/21,w/44))+'px';cam.aspect=a;cam.fov=a>=16/9?52:2*Math.atan(Math.tan(26*Math.PI/180)*(16/9)/a)*180/Math.PI;cam.updateProjectionMatrix();renderer.setPixelRatio(q==='high'?Math.min(devicePixelRatio,1.75):1);renderer.setSize(w,h,false);SW=w;SH=h}
+function setQuality(v){q=v;nebula.forEach(n=>n.visible=v==='high');sparks.visible=v==='high';starL[0].visible=v==='high';resize()}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));resize();
+let prev=performance.now(),fa=0,fn=0;const v3=new THREE.Vector3();
+function loop(now){requestAnimationFrame(loop);if(matchMedia('(orientation:portrait)').matches||document.hidden){prev=now;return}
+ const dt=Math.min((now-prev)/1000,.1);prev=now;const T=(Date.now()-CFG.epoch)/1000;
+ planets.forEach(p=>{const a=p.initialAngle+T*p.orbitalSpeed;p.pos.set(Math.cos(a)*p.radius,0,Math.sin(a)*p.radius);p.mesh.rotation.y+=p.rotationSpeed*dt});
+ sunTex.offset.x+=dt*.008;sunMesh.rotation.y+=dt*.05;const pu=1+.04*Math.sin(now/700);sunG1.scale.set(6.5*pu,6.5*pu,1);
+ starL.forEach((s,i)=>s.rotation.y+=dt*.002*(i+1));
+ starGrp.position.y=2.5+Math.sin(now/1100)*.18;starMesh.rotation.y=Math.sin(now/1500)*.6;sparks.rotation.y+=dt*.4;
+ targets.forEach(t=>{if(t.ring.visible){t.ring.quaternion.copy(cam.quaternion);t.ring.scale.setScalar(t.base*(1+.06*Math.sin(now/200))*(t===hover?1.3:1))}});
+ if(drag){tpts.push(ghost.position.clone());if(tpts.length>N)tpts.shift()}
+ if(trail.visible){for(let i=0;i<N;i++){const p=tpts[tpts.length-1-i];if(p){tp.set([p.x,p.y,p.z],i*3);const f=1-i/N;tc.set([f,f*.8,f*.35],i*3)}else tc.set([0,0,0],i*3)}tg.attributes.position.needsUpdate=tg.attributes.color.needsUpdate=true}
+ labels.forEach(({t,e})=>{v3.copy(t.pos);v3.y-=(t.base+.15);v3.project(cam);e.style.transform=`translate(${(v3.x*.5+.5)*SW}px,${(-v3.y*.5+.5)*SH}px) translateX(-50%)`});
+ renderer.render(scene,cam);
+ if(auto&&q==='high'){fa+=dt;fn++;if(fn===120){if(fa/fn>1/38){setQuality('low');toast('ปรับคุณภาพกราฟิกอัตโนมัติเพื่อความลื่นไหล')}auto=false}}}
+requestAnimationFrame(loop);
+const ft=sessionStorage.getItem('fu_toast');if(ft){sessionStorage.removeItem('fu_toast');setTimeout(()=>toast(ft),700)}
+}
+</script>
+<script>
+(async()=>{const $=s=>document.querySelector(s),stage=$('#stage');let up=false;
+const fit=()=>{const w=innerWidth,h=innerHeight;stage.style.width=w+'px';stage.style.height=h+'px';stage.style.fontSize=Math.max(12,Math.min(26,h/21,w/44))+'px'};fit();addEventListener('resize',fit);
+const draw=()=>{$('#a_t').textContent=up?'สร้างบัญชีใหม่':'เข้าสู่ระบบ';$('#a_nw').style.display=up?'grid':'none';$('#a_go').textContent=up?'สมัครสมาชิก':'เข้าสู่ระบบ';$('#a_sw').textContent=up?'มีบัญชีแล้ว? เข้าสู่ระบบ':'ยังไม่มีบัญชี? สมัครสมาชิก'};
+const enter=async u=>{const d=await Store.load(u);$('#auth').classList.remove('on');startUniverse(d);$('#boot').style.display='none'};
+let le='';try{const u=await Store.user();if(u)return await enter(u)}catch(e){le=(e&&e.message)||String(e)}
+$('#auth').classList.add('on');$('#boot').style.display='none';$('#a_err').textContent=le?'เข้าอัตโนมัติไม่ได้: '+le:'';draw();$('#a_mode').textContent=Store.mode==='local'?'โหมดทดลอง: ข้อมูลเก็บในเครื่องนี้เท่านั้น (ยังไม่ได้ตั้งค่า Supabase ใน config.js)':'';
+$('#a_sw').onclick=()=>{up=!up;draw()};
+$('#a_go').onclick=async()=>{const e=$('#a_err');e.textContent='';try{const em=$('#a_em').value.trim(),pw=$('#a_pw').value,nm=Store.clean($('#a_n').value),ph=Store.phone($('#a_ph').value);
+ if(!/^\S+@\S+\.\S+$/.test(em))throw Error('อีเมลไม่ถูกต้อง');if(pw.length<6)throw Error('รหัสผ่านอย่างน้อย 6 ตัวอักษร');if(up&&!nm)throw Error('กรุณากรอกชื่อที่แสดง');if(up&&!ph)throw Error('เบอร์โทรไม่ถูกต้อง (เช่น 0812345678)');
+ await enter(up?await Store.signUp(em,pw,nm,ph):await Store.signIn(em,pw))}catch(x){e.textContent=x.message||'เกิดข้อผิดพลาด'}};
+})();
+</script></body></html>
