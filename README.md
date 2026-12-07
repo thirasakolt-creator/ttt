@@ -1,46 +1,21 @@
-# Online Farm Life Tycoon — Phase 1
+# Online Farm Life Tycoon — Phase 2 Prototype
 
-Starter prototype for Phase 1: Game Foundation.
+ต่อยอดจาก Phase 1: เพิ่มปุ่ม ACTION ที่รองรับมือถือ และระบบฟาร์มเบื้องต้น
 
-## Visual direction
-- Stylized colorful farming world
-- Top-down camera (not isometric camera)
-- Zone-based map: My Farm and Central Town
-- Small starter farm
-- Mobile-first controls with virtual joystick
-- Keyboard controls: WASD / Arrow keys
-- Press Space near the gate to change zones
+## วิธีเล่น
+- มือถือ: ใช้จอยสติ๊กซ้ายเพื่อเดิน แล้วกดปุ่ม ACTION ด้านขวาเมื่ออยู่ใกล้แปลงหรือประตู
+- คอมพิวเตอร์: เดินด้วย WASD/ปุ่มลูกศร และกด Space เพื่อทำ Action
+- ที่แปลงว่าง: ปลูกเมล็ด (ใช้ 1 เมล็ด)
+- ต้นกล้า: กด ACTION เพื่อรดน้ำ
+- หลังรดน้ำประมาณ 12 วินาที: พืชพร้อมเก็บเกี่ยว
+- เก็บเกี่ยว: ได้พืช 1 หน่วยและเหรียญ 15
+- ประตู: เดินเข้าใกล้แล้วกด ACTION หรือ Space
 
-## Run locally
-This prototype uses Phaser 3 from a CDN. Open `index.html` through a local web server or publish the repository with GitHub Pages.
+## เปิดใช้งานบน GitHub Pages
+อัปโหลดไฟล์ทั้งหมดใน ZIP ไปยัง repository แล้วเลือก Settings → Pages → Deploy from a branch → main → /root
 
-## GitHub Pages deployment
-1. Create a GitHub repository.
-2. Upload all files and folders in this project.
-3. Open Settings → Pages.
-4. Under Build and deployment, select Deploy from a branch.
-5. Select `main` and `/ (root)`, then Save.
-6. Open the published Pages URL.
+## ขอบเขตของ Phase 2
+นี่เป็น prototype สำหรับทดสอบ gameplay ฝั่ง client เท่านั้น ข้อมูลเมล็ด พืช และเหรียญยังไม่บันทึกถาวรและยังไม่ซิงก์กับเซิร์ฟเวอร์ ไม่มี multiplayer, ระบบเงินจริง, anti-cheat หรือฐานข้อมูล การเติบโตใช้เวลาในเครื่องผู้เล่น
 
-## Phase 1 scope
-Included:
-- Responsive game shell
-- Top-down farm scene
-- Basic character placeholder
-- Keyboard movement
-- Touch virtual joystick
-- Basic farm props and crop plots
-- Farm ↔ Central Town gate transition
-- Basic HUD
-
-Not included yet:
-- Real multiplayer / shared world
-- Authentication / persistent player saves
-- Inventory, quests, farming interactions
-- Production 3D models and animation
-- GM dashboard
-
-These are planned for later phases and must not be represented as completed.
-
-## Important architecture note
-This is a visual and control prototype. Before multiplayer launch, authoritative game state, authentication, database persistence, trading, inventory and rewards must be implemented on the server.
+## ขั้นต่อไป
+หลังทดสอบ Phase 2 แล้วค่อยเพิ่มการบันทึกข้อมูลฟาร์ม, ร้านขายเมล็ด, หลายชนิดพืช, เวลาเติบโตที่สมดุล และระบบ server-authoritative ในเฟสเศรษฐกิจ
