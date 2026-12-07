@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#244b36">
+  <title>Online Farm Life Tycoon — Phase 1</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+</head>
+<body>
+  <div id="game-root">
+    <div id="topbar">
+      <div class="brand">🌱 FARM LIFE</div>
+      <div class="status"><span id="zone-name">My Farm</span><span>Lv. 1</span><span>🪙 500</span></div>
+    </div>
+    <div id="game"></div>
+    <div id="hint">เดินด้วย WASD / ปุ่มลูกศร หรือใช้จอยสติ๊ก</div>
+    <div id="joystick" aria-label="Movement joystick">
+      <div id="stick"></div>
+    </div>
+    <div id="bottom-nav">
+      <button type="button">👤<small>Player</small></button>
+      <button type="button">🎒<small>Bag</small></button>
+      <button type="button">📜<small>Quest</small></button>
+      <button type="button">🗺️<small>Map</small></button>
+      <button type="button">⚙️<small>Settings</small></button>
+    </div>
+  </div>
+  <script src="./src/game.js"></script>
+</body>
+</html>
